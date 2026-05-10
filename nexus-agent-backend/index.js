@@ -20,8 +20,8 @@ const http = require('http');
 const WebSocket = require('ws');
 const { Connection, PublicKey, LAMPORTS_PER_SOL } = require('@solana/web3.js');
 const { ElevenLabsClient } = require('@elevenlabs/client');
+const OpenAI = require('openai');
 require('dotenv').config();
-
 const app = express();
 app.use(express.json());
 
@@ -49,6 +49,20 @@ if (process.env.ELEVENLABS_API_KEY) {
   console.log('✅ ElevenLabs: Connected');
 } else {
   console.warn('⚠️  ElevenLabs: API key missing, running in mock mode');
+}
+
+// ================================================================
+// AI Agent Client (Noah AI Integration)
+// ================================================================
+let aiAgent = null;
+if (process.env.NOAH_API_KEY || process.env.OPENAI_API_KEY) {
+  aiAgent = new OpenAI({
+    apiKey: process.env.NOAH_API_KEY || process.env.OPENAI_API_KEY,
+    baseURL: process.env.NOAH_API_BASE_URL || 'https://api.trynoah.ai/v1', 
+  });
+  console.log('✅ AI Agent (Noah.ai): Connected and leveraging 5M Credits');
+} else {
+  console.warn('⚠️  AI Agent: API key missing, running in hardcoded mode');
 }
 
 // ================================================================
@@ -177,8 +191,28 @@ async function pollVaultState(vaultId, vaultPubkey) {
  * Use ElevenLabs to generate a voice confirmation of payment.
  */
 async function triggerElevenLabsConfirmation(amountSol) {
+  let spokenText = `Payment of ${amountSol.toFixed(4)} SOL confirmed on Solana devnet. Escrow vault unlocked. Opening cargo bay doors.`;
+
+  // Dynamically generate the response using Noah.ai / Novita AI
+  if (aiAgent) {
+    try {
+      console.log('🧠 AI Agent: Generating dynamic contextual response using Noah.ai credits...');
+      const completion = await aiAgent.chat.completions.create({
+        model: process.env.AI_MODEL || "noah-agent-v1",
+        messages: [
+          { role: "system", content: "You are Nexus, a physical cyber-punk delivery robot. You just received a crypto payment on Solana. Generate a brief, cool, 1-sentence confirmation response to speak to the human standing in front of you. Do not use emojis." },
+          { role: "user", content: `I just paid ${amountSol} SOL.` }
+        ]
+      });
+      spokenText = completion.choices[0].message.content.trim();
+      console.log(`🤖 AI Generated Speech: "${spokenText}"`);
+    } catch (e) {
+      console.error('AI generation failed, falling back to default:', e.message);
+    }
+  }
+
   if (!elevenlabs) {
-    console.log(`>> [MOCK VOICE]: Payment of ${amountSol} SOL confirmed. Opening cargo bay.`);
+    console.log(`>> [MOCK VOICE]: ${spokenText}`);
     return;
   }
   
@@ -187,7 +221,7 @@ async function triggerElevenLabsConfirmation(amountSol) {
     // Note: In production, you'd stream this audio to the robot's speakers
     // via a WebSocket audio stream or ROSBridge audio topic
     const response = await elevenlabs.textToSpeech.convert('Rachel', {
-      text: `Payment of ${amountSol.toFixed(4)} SOL confirmed on Solana devnet. Escrow vault unlocked. Opening cargo bay doors.`,
+      text: spokenText,
       model_id: 'eleven_turbo_v2_5',
       voice_settings: { stability: 0.5, similarity_boost: 0.8 }
     });
