@@ -1,0 +1,8 @@
+node_modules/
+target/
+.anchor/
+.git/
+test_devnet.js
+deploy_nexus.sh
+venv/
+nexus-agent-backend/.env

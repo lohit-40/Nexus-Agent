@@ -1,0 +1,25 @@
+{
+  "name": "dev3packhackathon",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@elevenlabs/client": "^1.7.0",
+    "@elevenlabs/elevenlabs-js": "^2.46.0",
+    "@lifi/sdk": "^3.16.3",
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@solana-mobile/mobile-wallet-adapter-protocol": "^2.2.8",
+    "@solana-mobile/mobile-wallet-adapter-protocol-web3js": "^2.2.8",
+    "@solana/web3.js": "^1.98.4",
+    "dotenv": "^17.4.2",
+    "elevenlabs": "^1.59.0",
+    "solana-agent-kit": "^2.0.10"
+  }
+}

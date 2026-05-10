@@ -1,0 +1,21 @@
+{
+  "name": "nexus-agent-backend",
+  "version": "1.0.0",
+  "description": "Project Nexus - Solana AI Agent Backend with ElevenLabs, LI.FI, and ROSBridge",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js"
+  },
+  "dependencies": {
+    "@elevenlabs/client": "^0.14.0",
+    "@solana/web3.js": "^1.87.6",
+    "bs58": "^5.0.0",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "ws": "^8.16.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

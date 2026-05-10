@@ -1,0 +1,19 @@
+[package]
+name = "nexus-escrow"
+version = "0.1.0"
+description = "Nexus Guardrail Vault - Cyber-Physical Escrow Smart Contract"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "nexus_escrow"
+
+[features]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+cpi = ["no-entrypoint"]
+default = []
+
+[dependencies]
+anchor-lang = "0.30.1"
